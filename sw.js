@@ -1,9 +1,9 @@
-const CACHE_NAME = 'workout-10min-v1';
+const CACHE_NAME = 'workout-10min-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.png'
+  './icon.jpeg'
 ];
 
 self.addEventListener('install', (event) => {
