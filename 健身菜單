@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>每日 10 分鐘全身線條雕塑</title>
+
+  <!-- iOS Safari 加入主畫面全螢幕與狀態列設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="10分鐘運動" />
+  <meta name="theme-color" content="#F5F3EF" />
+
+  <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%236B7F73'/%3E%3Ccircle cx='50' cy='50' r='32' fill='none' stroke='%23FAF9F6' stroke-width='6'/%3E%3Ctext x='50' y='58' font-family='sans-serif' font-size='26' font-weight='bold' fill='%23FAF9F6' text-anchor='middle'%3E10%3C/text%3E%3C/svg%3E" />
+  <link id="apple-icon-link" rel="apple-touch-icon" sizes="180x180" href="" />
+
+  <script>
+    (function generateAppIcons() {
+      try {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#788C80');
+        grad.addColorStop(1, '#586B60');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.strokeStyle = 'rgba(250, 249, 246, 0.22)';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, 188, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#FAF9F6';
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, 162, -Math.PI / 2, Math.PI * 1.15);
+        ctx.stroke();
+
+        const endAngle = Math.PI * 1.15;
+        ctx.fillStyle = '#D9B8A3';
+        ctx.beginPath();
+        ctx.arc(size / 2 + 162 * Math.cos(endAngle), size / 2 + 162 * Math.sin(endAngle), 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#FAF9F6';
+        ctx.font = '700 148px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('10', size / 2, size / 2 - 8);
+
+        ctx.fillStyle = 'rgba(250, 249, 246, 0.85)';
+        ctx.font = '600 34px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('MIN', size / 2, size / 2 + 88);
+
+        const appleLink = document.getElementById('apple-icon-link');
+        if (appleLink) appleLink.href = canvas.toDataURL('image/png');
+      } catch {}
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #F5F3EF;
+      --card: #FAF9F6;
+      --text-main: #2E312F;
+      --text-sub: #6C706D;
+      --accent: #6B7F73;
+      --accent-dark: #54665B;
+      --accent-soft: #E5EBE7;
+      --rest: #B88A72;
+      --rest-soft: #F3E9E3;
+      --border: #E4E0D8;
+      --shadow: 0 4px 16px rgba(46, 49, 47, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top, 14px) 14px calc(32px + env(safe-area-inset-bottom, 14px));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 6px 0 14px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-sub);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .timer-card {
+      text-align: center;
+      transition: background-color 0.3s ease;
+    }
+
+    .timer-card.is-rest {
+      background-color: var(--rest-soft);
+      border-color: #E3CFC3;
+    }
+
+    .phase-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      margin-bottom: 4px;
+    }
+
+    .is-rest .phase-badge {
+      background: #E8D5CA;
+      color: #8C5E47;
+    }
+
+    .timer-display {
+      font-size: 3.3rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      margin: 2px 0 4px;
+      color: var(--text-main);
+    }
+
+    .current-move-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin: 2px 0 10px;
+    }
+
+    /* 三步驟動作口訣卡 */
+    .cue-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 0 auto 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .is-rest .cue-card {
+      background: rgba(255, 255, 255, 0.7);
+      border-color: #E3CFC3;
+    }
+
+    .cue-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    .cue-tag {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .cue-tag.focus {
+      background: #EFE3DC;
+      color: #8C5E47;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 11px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease, background-color 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 11px 24px;
+      flex: 1;
+      max-width: 170px;
+    }
+
+    .is-rest .btn-primary {
+      background: var(--rest);
+    }
+
+    .btn-secondary {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      padding: 11px 14px;
+    }
+
+    .btn-icon {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .progress-text {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+    }
+
+    .round-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .round-tab {
+      flex: 1;
+      padding: 8px;
+      font-size: 0.82rem;
+      background: var(--bg);
+      color: var(--text-sub);
+      border-radius: 10px;
+    }
+
+    .round-tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .move-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .move-item {
+      border-bottom: 1px solid var(--border);
+      padding: 11px 0;
+    }
+
+    .move-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .move-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .checkbox-btn {
+      width: 25px;
+      height: 25px;
+      border-radius: 7px;
+      border: 2px solid var(--accent);
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
+      color: #fff;
+      font-size: 0.88rem;
+    }
+
+    .move-item.done .checkbox-btn {
+      background: var(--accent);
+    }
+
+    .move-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .move-name {
+      font-size: 0.94rem;
+      font-weight: 600;
+      display: block;
+    }
+
+    .move-item.done .move-name {
+      text-decoration: line-through;
+      color: var(--text-sub);
+    }
+
+    .move-target {
+      font-size: 0.76rem;
+      color: var(--text-sub);
+    }
+
+    .move-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 6px 9px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    .move-detail {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: 12px;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    .move-item.expanded .move-detail {
+      display: block;
+    }
+
+    .move-detail strong {
+      color: var(--text-main);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      padding: 9px 6px;
+      border-radius: 11px;
+    }
+
+    .stat-num {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      color: var(--text-sub);
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1;
+      border-radius: 7px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      border: 1px solid transparent;
+    }
+
+    .day-cell.completed {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .day-cell.partial {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .day-cell.today {
+      border-color: var(--rest);
+      font-weight: 700;
+    }
+
+    .backup-row {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .backup-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 0.76rem;
+      padding: 6px 11px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>每日 10 分鐘全身線條雕塑</h1>
+      <p>45 秒高張力訓練 × 15 秒轉換 × 2 輪循環</p>
+    </header>
+
+    <section class="card timer-card" id="timerCard">
+      <div class="phase-badge" id="phaseBadge">準備開始・第 1 輪 (1/10)</div>
+      <div class="timer-display" id="timerDisplay">00:45</div>
+      <div class="current-move-title" id="currentMoveTitle">相撲深蹲＋脈衝</div>
+      <div class="cue-card" id="cueCard"></div>
+      <div class="timer-controls">
+        <button class="btn-icon" id="muteBtn" title="提示音開關">🔊</button>
+        <button class="btn-primary" id="startPauseBtn">開始訓練</button>
+        <button class="btn-secondary" id="skipBtn">跳過</button>
+        <button class="btn-icon" id="resetBtn" title="重置計時">↺</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-header">
+        <h2 class="section-title">今日動作清單</h2>
+        <span class="progress-text" id="todayProgress">0 / 10 組</span>
+      </div>
+      <div class="round-tabs">
+        <button class="round-tab active" data-round="0">第 1 輪（保加利亞左腳）</button>
+        <button class="round-tab" data-round="1">第 2 輪（保加利亞右腳）</button>
+      </div>
+      <ul class="move-list" id="moveList"></ul>
+    </section>
+
+    <section class="card">
+      <div class="section-header">
+        <h2 class="section-title">近 28 天打卡軌跡</h2>
+        <span class="progress-text" id="todayDateLabel"></span>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <span class="stat-num" id="streakStat">0</span>
+          <span class="stat-label">連續天數</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="totalDaysStat">0</span>
+          <span class="stat-label">累計完成天</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="totalMinsStat">0</span>
+          <span class="stat-label">累計分鐘數</span>
+        </div>
+      </div>
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+      <div class="backup-row">
+        <button class="backup-btn" id="exportBtn">匯出備份 (.json)</button>
+        <button class="backup-btn" id="importBtn">匯入紀錄</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" />
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const BASE_MOVES = [
+      {
+        name: "相撲深蹲＋脈衝",
+        target: "臀大肌・大腿內側",
+        setup: "雙腳站寬約 1.5 倍肩寬，腳尖朝外打開 45°。",
+        action: "下蹲至大腿平行地面，在最低點小幅度上下彈動 2 下再站直夾臀。",
+        focus: "下放默數 3 秒保持張力，膝蓋順著腳尖方向打開不內夾。"
+      },
+      {
+        name: "下斜伏地挺身 (Decline Push-up)",
+        target: "三角肌前束・上胸・三頭肌",
+        setup: "雙腳腳尖踩穩在椅子或沙發沿，雙手撐地略寬於肩。",
+        action: "核心收緊維持身體一直線，屈肘下放胸部接近地面後推起。",
+        focus: "手肘微向後夾約 45° 勿完全外開，發力推起時吐氣、腰部不塌陷。"
+      },
+      {
+        name: "保加利亞分腿蹲",
+        target: "單腿臀線・股四頭肌",
+        setup: "單腳腳背向後放在椅面上，前腳向前跨出適當距離。",
+        action: "身體微前傾，垂直下蹲至前大腿平行地面，前腳跟發力推回。",
+        focus: "第 1 輪專攻左腳、第 2 輪專攻右腳，重心放在前腳臀腿而非後腳。"
+      },
+      {
+        name: "俯臥 Y-T-W 字背肌訓練",
+        target: "上背・斜方肌・後三角",
+        setup: "俯臥在瑜珈墊上，雙腿夾緊伸直，胸口微微離地。",
+        action: "雙臂依序擺出 Y 字、T 字、W 字上抬夾背，每個定點停頓 1 秒。",
+        focus: "大拇指朝向天花板，全程收緊肩胛骨遠離耳朵，不用脖子代償。"
+      },
+      {
+        name: "死蟲式 (Dead Bug)",
+        target: "深層腹橫肌・下腹穩定",
+        setup: "仰臥於墊上，雙臂朝天花板舉直，雙膝屈膝抬起呈 90°。",
+        action: "吐氣慢速將「右手向後、左腳向前」延伸接近地面，收回後換邊。",
+        focus: "下背部全程緊貼瑜珈墊不拱起，動作越慢核心控制效果越好。"
+      }
+    ];
+
+    const WORKOUT_STEPS = [0, 1].flatMap(round =>
+      BASE_MOVES.map((m, idx) => ({
+        ...m,
+        round,
+        indexInRound: idx,
+        displayName: idx === 2 ? `${m.name}（${round === 0 ? "左腳" : "右腳"}）` : m.name
+      }))
+    );
+
+    const STORAGE_KEY = "daily_10min_workout_v1";
+    const WORK_SEC = 45;
+    const REST_SEC = 15;
+    let memoryFallback = {};
+
+    function getTodayKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function loadData() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return memoryFallback;
+      }
+    }
+
+    function saveData(data) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch {
+        memoryFallback = data;
+      }
+    }
+
+    let historyData = loadData();
+    const todayKey = getTodayKey();
+    if (!Array.isArray(historyData[todayKey])) {
+      historyData[todayKey] = Array(10).fill(false);
+    }
+
+    let currentStepIdx = 0;
+    let isResting = false;
+    let timeLeft = WORK_SEC;
+    let timerInterval = null;
+    let isMuted = false;
+    let activeRoundTab = 0;
+
+    let audioCtx = null;
+    function playBeep(freq = 520, duration = 0.12, type = "sine") {
+      if (isMuted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch {}
+    }
+
+    function formatTime(sec) {
+      return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+    }
+
+    function renderCueCard(step) {
+      return `
+        <div class="cue-row"><span class="cue-tag">預備</span><span>${step.setup}</span></div>
+        <div class="cue-row"><span class="cue-tag">動作</span><span>${step.action}</span></div>
+        <div class="cue-row"><span class="cue-tag focus">重點</span><span>${step.focus}</span></div>
+      `;
+    }
+
+    function updateTimerUI() {
+      const card = document.getElementById("timerCard");
+      const badge = document.getElementById("phaseBadge");
+      const display = document.getElementById("timerDisplay");
+      const title = document.getElementById("currentMoveTitle");
+      const cueCard = document.getElementById("cueCard");
+
+      const step = WORKOUT_STEPS[currentStepIdx];
+      display.textContent = formatTime(timeLeft);
+      cueCard.innerHTML = renderCueCard(step);
+
+      if (isResting) {
+        card.classList.add("is-rest");
+        badge.textContent = `休息轉換・準備第 ${step.round + 1} 輪 (${currentStepIdx + 1}/10)`;
+        title.textContent = `下一個：${step.displayName}`;
+      } else {
+        card.classList.remove("is-rest");
+        badge.textContent = `訓練中・第 ${step.round + 1} 輪 (${currentStepIdx + 1}/10)`;
+        title.textContent = step.displayName;
+      }
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById("startPauseBtn").textContent = "繼續訓練";
+    }
+
+    function completeStep(idx) {
+      historyData[todayKey][idx] = true;
+      saveData(historyData);
+      renderList();
+      renderStats();
+    }
+
+    function advancePhase() {
+      if (!isResting) {
+        completeStep(currentStepIdx);
+        if (currentStepIdx >= WORKOUT_STEPS.length - 1) {
+          stopTimer();
+          document.getElementById("startPauseBtn").textContent = "今日已完成 🎉";
+          document.getElementById("phaseBadge").textContent = "訓練達成・10/10 組完成";
+          document.getElementById("currentMoveTitle").textContent = "太棒了！今日 10 分鐘達成";
+          document.getElementById("cueCard").innerHTML = `
+            <div class="cue-row"><span class="cue-tag">完成</span><span>已累積今日 10 組全身高張力訓練，記得補充水分並簡單伸展。</span></div>
+          `;
+          playBeep(660, 0.15);
+          setTimeout(() => playBeep(880, 0.3), 160);
+          return;
+        }
+        currentStepIdx++;
+        activeRoundTab = WORKOUT_STEPS[currentStepIdx].round;
+        updateRoundTabs();
+        renderList();
+        isResting = true;
+        timeLeft = REST_SEC;
+        playBeep(440, 0.25);
+      } else {
+        isResting = false;
+        timeLeft = WORK_SEC;
+        playBeep(660, 0.25);
+      }
+      updateTimerUI();
+    }
+
+    function tick() {
+      if (timeLeft > 1) {
+        timeLeft--;
+        if (timeLeft <= 3) playBeep(520, 0.08);
+        updateTimerUI();
+      } else {
+        advancePhase();
+      }
+    }
+
+    document.getElementById("startPauseBtn").addEventListener("click", () => {
+      if (timerInterval) {
+        stopTimer();
+      } else {
+        playBeep(600, 0.1);
+        timerInterval = setInterval(tick, 1000);
+        document.getElementById("startPauseBtn").textContent = "暫停";
+      }
+    });
+
+    document.getElementById("skipBtn").addEventListener("click", advancePhase);
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      stopTimer();
+      currentStepIdx = 0;
+      isResting = false;
+      timeLeft = WORK_SEC;
+      document.getElementById("startPauseBtn").textContent = "開始訓練";
+      updateTimerUI();
+    });
+
+    document.getElementById("muteBtn").addEventListener("click", (e) => {
+      isMuted = !isMuted;
+      e.target.textContent = isMuted ? "🔇" : "🔊";
+    });
+
+    function updateRoundTabs() {
+      document.querySelectorAll(".round-tab").forEach(tab => {
+        tab.classList.toggle("active", Number(tab.dataset.round) === activeRoundTab);
+      });
+    }
+
+    document.querySelectorAll(".round-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        activeRoundTab = Number(tab.dataset.round);
+        updateRoundTabs();
+        renderList();
+      });
+    });
+
+    function renderList() {
+      const listEl = document.getElementById("moveList");
+      listEl.innerHTML = "";
+      const todayArr = historyData[todayKey];
+      const doneCount = todayArr.filter(Boolean).length;
+      document.getElementById("todayProgress").textContent = `${doneCount} / 10 組`;
+
+      const startIdx = activeRoundTab * 5;
+      for (let i = startIdx; i < startIdx + 5; i++) {
+        const step = WORKOUT_STEPS[i];
+        const isDone = todayArr[i];
+        const li = document.createElement("li");
+        li.className = `move-item ${isDone ? "done" : ""}`;
+        li.innerHTML = `
+          <div class="move-row">
+            <button class="checkbox-btn" aria-label="勾選動作">${isDone ? "✓" : ""}</button>
+            <div class="move-info">
+              <span class="move-name">${step.displayName}</span>
+              <span class="move-target">${step.target}</span>
+            </div>
+            <div class="move-actions">
+              <button class="mini-btn jump-btn">計時</button>
+              <button class="mini-btn detail-btn">要領</button>
+            </div>
+          </div>
+          <div class="move-detail">
+            <div><strong>預備：</strong>${step.setup}</div>
+            <div><strong>動作：</strong>${step.action}</div>
+            <div><strong>重點：</strong>${step.focus}</div>
+          </div>
+        `;
+
+        li.querySelector(".checkbox-btn").addEventListener("click", () => {
+          historyData[todayKey][i] = !historyData[todayKey][i];
+          saveData(historyData);
+          renderList();
+          renderStats();
+        });
+
+        li.querySelector(".jump-btn").addEventListener("click", () => {
+          stopTimer();
+          currentStepIdx = i;
+          isResting = false;
+          timeLeft = WORK_SEC;
+          document.getElementById("startPauseBtn").textContent = "開始此動作";
+          updateTimerUI();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        li.querySelector(".detail-btn").addEventListener("click", () => {
+          li.classList.toggle("expanded");
+        });
+
+        listEl.appendChild(li);
+      }
+    }
+
+    function renderStats() {
+      document.getElementById("todayDateLabel").textContent = todayKey;
+
+      let totalCompletedDays = 0;
+      let totalCompletedSets = 0;
+
+      Object.values(historyData).forEach(arr => {
+        if (Array.isArray(arr)) {
+          const count = arr.filter(Boolean).length;
+          totalCompletedSets += count;
+          if (count >= 8) totalCompletedDays++;
+        }
+      });
+
+      let streak = 0;
+      const checkDate = new Date();
+      const todayCount = (historyData[todayKey] || []).filter(Boolean).length;
+      if (todayCount < 8) {
+        checkDate.setDate(checkDate.getDate() - 1);
+      }
+      while (true) {
+        const key = `${checkDate.getFullYear()}-${String(checkDate.getMonth() + 1).padStart(2, "0")}-${String(checkDate.getDate()).padStart(2, "0")}`;
+        const count = (historyData[key] || []).filter(Boolean).length;
+        if (count >= 8) {
+          streak++;
+          checkDate.setDate(checkDate.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+
+      document.getElementById("streakStat").textContent = streak;
+      document.getElementById("totalDaysStat").textContent = totalCompletedDays;
+      document.getElementById("totalMinsStat").textContent = totalCompletedSets;
+
+      const grid = document.getElementById("heatmapGrid");
+      grid.innerHTML = "";
+      for (let offset = 27; offset >= 0; offset--) {
+        const d = new Date();
+        d.setDate(d.getDate() - offset);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const count = (historyData[key] || []).filter(Boolean).length;
+
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+        if (count >= 8) cell.classList.add("completed");
+        else if (count > 0) cell.classList.add("partial");
+        if (key === todayKey) cell.classList.add("today");
+        cell.textContent = d.getDate();
+        cell.title = `${key}：完成 ${count}/10 組`;
+        grid.appendChild(cell);
+      }
+    }
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(historyData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `workout_backup_${todayKey}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => {
+      document.getElementById("importFile").click();
+    });
+
+    document.getElementById("importFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (typeof imported === "object" && imported !== null) {
+            historyData = { ...historyData, ...imported };
+            if (!Array.isArray(historyData[todayKey])) {
+              historyData[todayKey] = Array(10).fill(false);
+            }
+            saveData(historyData);
+            renderList();
+            renderStats();
+            alert("紀錄匯入成功！");
+          }
+        } catch {
+          alert("檔案格式錯誤，請選擇正確的 .json 備份檔。");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    updateTimerUI();
+    renderList();
+    renderStats();
+  </script>
+</body>
+</html>
